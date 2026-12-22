@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
+All notable changes to RepoBar are documented here.
+## [2.6.3](https://github.com/blackopsrepl/repobar/compare/v2.6.2...v2.6.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **waybar:** show the current age of cached counts ([e756abf](https://github.com/blackopsrepl/repobar/commit/e756abf3b21be8a9a550a17f9e8fcea503b02ec8))
+
 
 ## [2.6.2](https://github.com/blackopsrepl/repobar/compare/v2.6.1...v2.6.2) (2026-10-14)
 
