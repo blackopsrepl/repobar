@@ -185,9 +185,9 @@ same checks and then publishes a release.
   `git archive`, and publishes a release with the tarball and its `sha256` as
   assets.
 
-`README.md`'s `Current release` line is the version surface. `.versionrc.js`
-owns it, so a release is always `commit-and-tag-version` plus a push — never a
-hand edit. Both release workflows refuse a tag that does not match it.
+`csemver.toml` tracks the `Current release` line in `README.md`. Preview with
+`csemver --dry-run`, then run `csemver` and push `main` and the generated tag.
+Both release workflows refuse a tag that does not match the README version.
 
 The QuickShell panel is not linted in CI: `qmllint` cannot resolve the
 Quickshell `ShellRoot` type off a Quickshell install and fails a clean panel.

@@ -1,0 +1,12 @@
+tagPrefix = "v"
+releaseCommitMessageFormat = "chore(release): {{currentTag}}"
+commitUrlFormat = "https://github.com/blackopsrepl/repobar/commit/{{hash}}"
+compareUrlFormat = "https://github.com/blackopsrepl/repobar/compare/{{previousTag}}...{{currentTag}}"
+header = "# Changelog\n\nAll notable changes to RepoBar are documented here."
+
+packageFiles = [
+  { filename = "README.md", type = "regex", pattern = '^(- Current release: `v)([^`]+)(`)$', versionGroup = 2 },
+]
+bumpFiles = [
+  { filename = "README.md", type = "regex", pattern = '^(- Current release: `v)([^`]+)(`)$', versionGroup = 2 },
+]

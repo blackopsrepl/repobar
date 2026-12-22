@@ -9,4 +9,4 @@
 .forgejo/                export-ignore
 .ruby-lsp/               export-ignore
 .pre-commit-config.yaml  export-ignore
-.versionrc.js            export-ignore
+csemver.toml             export-ignore

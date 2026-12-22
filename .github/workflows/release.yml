@@ -38,7 +38,7 @@ jobs:
 
       # Notes come from the generated changelog section for this tag, not
       # --generate-notes: this repository curates its changelog through
-      # commit-and-tag-version, and the release body should say the same thing.
+      # csemver, and the release body should say the same thing.
       # Older sections predate the link format: their heading is a bare
       # "## 0.1.1 (2026-05-16)" rather than "## [0.1.1](compare-url)", so both
       # shapes are matched. Matching on the version alone would be wrong: the
