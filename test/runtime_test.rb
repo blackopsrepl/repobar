@@ -30,6 +30,17 @@ class RuntimeTest < Minitest::Test
     assert_includes payload[:tooltip], "RepoBar (GitHub)"
   end
 
+  def test_waybar_ages_the_cached_snapshot_at_render_time
+    config = build_config
+    now = Time.utc(2026, 12, 15)
+    snapshot = RepoBar::Runtime::State.build_snapshot(config, [sample_repo], [], {}, now)
+    payload = RepoBar::Runtime::Waybar.payload(config, snapshot, now + 3600)
+
+    assert_includes payload[:class], "stale"
+    assert_includes payload[:tooltip], "Updated: 1h ago"
+    assert_includes payload[:text], "stale"
+  end
+
   def test_waybar_payload_reports_loading_without_snapshot
     config = build_config
     payload = RepoBar::Runtime::Waybar.payload(config, nil, Time.now)
