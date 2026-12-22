@@ -22,10 +22,12 @@ module RepoBar
           }
         end
 
-        view = snapshot[:view] || Presenter.build_snapshot_view(config, snapshot, now)
-        chip = view[:chip] || {}
+        # The cached chip's age and stale flag describe the instant it was written.
+        repos = Array(snapshot[:repositories])
+        summary = Presenter.summary_view(config, snapshot, repos, now)
+        chip = Presenter.chip_view(summary, repos)
         {
-          text: chip[:text] || "...",
+          text: summary[:stale] ? "stale · #{chip[:text]}" : chip[:text],
           tooltip: Array(chip[:tooltipLines]).join("\n"),
           class: Array(chip[:classes]).uniq
         }
