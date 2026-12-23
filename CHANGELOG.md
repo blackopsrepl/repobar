@@ -1,6 +1,14 @@
 # Changelog
 
 All notable changes to RepoBar are documented here.
+## [2.6.4](https://github.com/blackopsrepl/repobar/compare/v2.6.3...v2.6.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **sync:** rank events by time and read pushes without payload details ([d54c9b8](https://github.com/blackopsrepl/repobar/commit/d54c9b8560d9a4fdd0c61f855327080d2e875a60))
+
+
 ## [2.6.3](https://github.com/blackopsrepl/repobar/compare/v2.6.2...v2.6.3) (2026-12-22)
 
 
