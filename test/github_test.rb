@@ -219,6 +219,53 @@ class GitHubTest < Minitest::Test
     end
   end
 
+  def test_activity_title_counts_commits_from_the_event_payload
+    title = RepoBar::Core::GitHub.activity_title(
+      type: "PushEvent",
+      payload: { commits: [ { sha: "a" }, { sha: "b" } ] }
+    )
+
+    assert_equal "pushed 2 commits", title
+  end
+
+  def test_activity_title_falls_back_to_payload_size_for_empty_commit_lists
+    title = RepoBar::Core::GitHub.activity_title(
+      type: "PushEvent",
+      payload: { commits: [], size: 3, ref: "refs/heads/main" }
+    )
+
+    assert_equal "pushed 3 commits", title
+  end
+
+  def test_activity_title_names_the_branch_when_github_omits_push_details
+    # Live events now ship PushEvents with no commits array and no size at all.
+    title = RepoBar::Core::GitHub.activity_title(
+      type: "PushEvent",
+      payload: { ref: "refs/heads/main", size: nil, commits: [] }
+    )
+
+    assert_equal "pushed to main", title
+  end
+
+  def test_recent_activity_sorts_the_feed_newest_first
+    config = build_config
+    events = [
+      { type: "PushEvent", created_at: "2026-12-22T19:34:00Z", payload: { ref: "refs/heads/main" }, actor: { login: "blackopsrepl" } },
+      { type: "ReleaseEvent", created_at: "2026-12-22T19:38:38Z", actor: { login: "blackopsrepl" } },
+      { type: "CreateEvent", created_at: "2026-12-22T19:30:36Z", payload: { ref: "fix/waybar" }, actor: { login: "blackopsrepl" } }
+    ]
+    response = Struct.new(:data).new(events)
+    latest = nil
+
+    RepoBar::Core::GitHub.stub(:request, ->(*) { response }) do
+      latest = RepoBar::Core::GitHub.recent_activity(config, "token", "blackopsrepl", "repobar", 3)
+    end
+
+    assert_equal ["2026-12-22T19:38:38Z", "2026-12-22T19:34:00Z", "2026-12-22T19:30:36Z"], latest.map { |entry| entry[:date] }
+    assert_equal "release", latest.first[:title]
+    assert_equal "pushed to main", latest[1][:title]
+  end
+
   def test_stale_rest_cache_uses_network
     config = build_config
     uri = URI("https://api.github.com/repos/openclaw/openclaw")

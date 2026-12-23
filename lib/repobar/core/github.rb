@@ -525,7 +525,13 @@ module RepoBar
 
       def recent_activity(config, token, owner, name, limit = 5)
         response = request(config, "/repos/#{owner}/#{name}/events?per_page=#{limit}", token: token)
-        Array(response.data).first(limit).map do |event|
+        # The events feed is no longer guaranteed to arrive newest-first, so
+        # rank by created_at before cutting to the requested limit.
+        Array(response.data)
+          .sort_by { |event| (event[:created_at] || event["created_at"]).to_s }
+          .reverse
+          .first(limit)
+          .map do |event|
           {
             type: event[:type] || event["type"],
             actor: event.dig(:actor, :login) || event.dig("actor", "login") || "unknown",
@@ -543,8 +549,17 @@ module RepoBar
         repo_name = event.dig(:repo, :name) || event.dig("repo", "name")
         case type
         when "PushEvent"
-          count = Array(event.dig(:payload, :commits) || event.dig("payload", "commits")).length
-          "pushed #{count} commit#{count == 1 ? '' : 's'}"
+          # GitHub no longer ships push payload details on every event:
+          # commits can arrive empty and size can be omitted entirely.
+          payload = event[:payload] || event["payload"] || {}
+          count = Array(payload[:commits] || payload["commits"]).length
+          count = (payload[:size] || payload["size"]).to_i if count.zero?
+          if count.positive?
+            "pushed #{count} commit#{count == 1 ? '' : 's'}"
+          else
+            branch = (payload[:ref] || payload["ref"]).to_s.sub(%r{\Arefs/heads/}, "")
+            branch.empty? ? "pushed" : "pushed to #{branch}"
+          end
         when "IssuesEvent"
           action = event.dig(:payload, :action) || event.dig("payload", "action")
           issue = event.dig(:payload, :issue, :number) || event.dig("payload", "issue", "number")
